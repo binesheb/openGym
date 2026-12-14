@@ -147,3 +147,10 @@ Read this before hosting openGym for anyone other than yourself.
   each user registers again — as a *new* profile. Choose your hostname before anyone registers.
 - **Guest mode never reaches the backend.** That data lives unencrypted in the browser's
   `localStorage` and is gone when the browser storage is cleared.
+
+
+## Repository audit notice — 2026-12-14
+
+The canonical [Security Remediation Register](docs/SECURITY-REMEDIATION-ROADMAP.md) records **OG-SEC-001 (High, OPEN)**: the tracked repository currently contains runtime session-signing and Web Push private-key material under `data/`. Treat these values as compromised. The new `.gitignore` rules do not untrack files that are already committed and do not remove copies from Git history, forks or clones.
+
+Do not treat this checkout as a clean production source until the repository owner has coordinated key rotation, current-tree removal, history/fork exposure assessment and fresh-install verification. This audit did not rotate keys or delete files.
