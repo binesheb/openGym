@@ -82,3 +82,8 @@ Documentation-only improvements may proceed. Production, credentials, personal d
 | Date | Result |
 |---|---|
 | 2026-12-14 | Standard roadmap baseline created; project-specific status NOT ASSESSED pending evidence-based review |
+
+
+## Security review
+
+See the canonical [Security Remediation Register](SECURITY-REMEDIATION-ROADMAP.md). The repository currently has an OPEN high-severity finding OG-SEC-001 for runtime signing material committed in the tracked data directory. Do not treat a local .gitignore entry or history rewrite as a substitute for owner-led key rotation.
