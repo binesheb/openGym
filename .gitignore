@@ -3,3 +3,7 @@
 
 # Local self-hosted configuration; keep instance-specific settings out of Git.
 .env
+
+# Runtime-generated secrets and Web Push keys must never be committed
+/data/secret
+/data/vapid.json
