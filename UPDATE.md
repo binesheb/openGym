@@ -7,7 +7,9 @@ This fork follows the repository's `main` branch. Updates are **manual and opt-i
 Back up the `data/` directory. It contains profiles, passkey records, workout history, settings, and the session secret.
 
 ```bash
-cp -a data "data.backup-$(date +%Y%m%d-%H%M%S)"
+docker compose stop api web
+cp -a data "../opengym-data.backup-$(date +%Y%m%d-%H%M%S)"
+# Copy the backup to protected storage outside this deployment.
 ```
 
 ## Update a source checkout
@@ -15,11 +17,13 @@ cp -a data "data.backup-$(date +%Y%m%d-%H%M%S)"
 From the repository directory:
 
 ```bash
-git status --short
-git fetch origin
-git pull --ff-only origin main
+test "$(git branch --show-current)" = main || exit 1
+test -z "$(git status --porcelain)" || { echo 'Local changes; stop and review'; exit 1; }
+git rev-parse HEAD
+git fetch origin main
+git merge --ff-only origin/main
 docker compose pull
-docker compose up -d
+docker compose up -d --wait
 ```
 
 If you build images locally instead of using the published images, replace the last two commands with:
@@ -40,11 +44,12 @@ If the update causes a problem, return to the previously known-good Git revision
 
 ```bash
 git log --oneline -5
-git reset --hard <known-good-commit>
+git status --short # stop if local changes exist
+git checkout --detach <known-good-commit>
 docker compose up -d --build
 ```
 
-Do not delete `data/` as part of a code rollback. Restore the backup only if the data itself was intentionally migrated and the repository's release notes instruct you to do so.
+Do not delete `data/` as part of a code rollback. Mutable published image tags cannot guarantee an exact previous image; record known-good image digests before pulling, or rebuild the previous reviewed source. Restore the backup only if the data itself was intentionally migrated and the repository's release notes instruct you to do so.
 
 ## Automatic updates
 

@@ -109,3 +109,10 @@ Define project-appropriate health signals, structured logs, metrics, diagnostics
 ### Release-gate evidence
 
 Record build and test commands/results, SAST/SCA/secret/license scan outputs, applicable IaC/container checks, SBOM and provenance verification where feasible, CI least-privilege review, deployment/rollback evidence, and backup-restore evidence for stateful components. Map web/API controls to versioned OWASP ASVS 5.0.0 requirements at a risk-appropriate level; use SSDF SP 800-218 v1.1, CWE classifications, SLSA and OpenSSF Scorecard practices, and applicable CIS/vendor guidance for other project types. Status remains **NOT ASSESSED** until evidence, reviewer and review date are recorded.
+
+
+## Deployment lifecycle review — 2026-12-25
+
+DEPLOY-DOC-001: update runbook now stops writers for backup, stores backup outside checkout, guards clean main fast-forward, waits for service state, and avoids hard reset; mutable image tags are not exact rollback. Documentation reviewed against Compose. No Docker/restore test.
+
+Status: FIXED—UNVERIFIED for runtime/code items until the acceptance tests pass; documentation changes and static checks only verified. Reviewer: automated maintenance. No production execution or destructive operations.
