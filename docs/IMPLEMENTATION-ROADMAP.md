@@ -116,3 +116,5 @@ Record build and test commands/results, SAST/SCA/secret/license scan outputs, ap
 DEPLOY-DOC-001: update runbook now stops writers for backup, stores backup outside checkout, guards clean main fast-forward, waits for service state, and avoids hard reset; mutable image tags are not exact rollback. Documentation reviewed against Compose. No Docker/restore test.
 
 Status: FIXED—UNVERIFIED for runtime/code items until the acceptance tests pass; documentation changes and static checks only verified. Reviewer: automated maintenance. No production execution or destructive operations.
+
+Verification evidence, 2026-12-25, code revision `526b84f1efac43abd3e7c7964abbc5f08b094dd4`: Exact-code [Validate #29](https://github.com/binesheb/openGym/actions/runs/51782616729) PASS. Documentation is aligned with observed workflow/configuration; real backup/restore and update rollback remain untested.
