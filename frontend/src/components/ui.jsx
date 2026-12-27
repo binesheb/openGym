@@ -66,7 +66,7 @@ export function SearchField({ value, onChange, onClear, ...rest }) {
       <Icon name="magnifier" className="lead" />
       <input className="field" value={value} onChange={onChange} {...rest} />
       {!!value && (
-        <button className="clear" onClick={onClear} aria-label="Clear">
+        <button type="button" className="clear" onClick={onClear} aria-label="Clear">
           <Icon name="xmark" />
         </button>
       )}
