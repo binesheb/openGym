@@ -178,9 +178,15 @@ export function buildSets(S, cfg) {
   const prevAt = i => (last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null)
 
   if (mode === 'cardio') {
+    const plannedMin = Number.isFinite(cfg.min) && cfg.min > 0 ? cfg.min : 20
+    const plannedSpeed = Number.isFinite(cfg.speed) && cfg.speed >= 0 ? cfg.speed : 8
     for (let i = 0; i < n; i++) {
       const prev = prevAt(i)
-      sets.push({ min: prev ? prev.min : (cfg.min || 20), speed: prev ? prev.speed : (cfg.speed || 8), done: false })
+      // Only carry a complete cardio set. Reps/timed history or incomplete imports
+      // must not turn a changed exercise mode into undefined duration or speed.
+      const usable = prev && Number.isFinite(prev.min) && prev.min > 0 &&
+        Number.isFinite(prev.speed) && prev.speed >= 0
+      sets.push({ min: usable ? prev.min : plannedMin, speed: usable ? prev.speed : plannedSpeed, done: false })
     }
     return sets
   }

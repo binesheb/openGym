@@ -352,6 +352,32 @@ describe('buildSets', () => {
       .toEqual([{ min: 25, speed: 9, done: false }])
   })
 
+  it('uses the cardio plan when prior sets were logged as reps or time', () => {
+    for (const previous of [{ w: 60, r: 10, done: true }, { sec: 45, w: 10, done: true }]) {
+      const S = { exWeights: {}, workouts: [{ d: '2026-01-01', entries: [{ id: LIFT, sets: [previous] }] }] }
+      expect(buildSets(S, { id: LIFT, mode: 'cardio', sets: 2, min: 25, speed: 6 }))
+        .toEqual([{ min: 25, speed: 6, done: false }, { min: 25, speed: 6, done: false }])
+      expect(S.workouts[0].entries[0].sets).toEqual([previous])
+    }
+  })
+
+  it('carries valid cardio history and retains zero speed', () => {
+    const previous = { min: 30, speed: 0, done: true }
+    const S = { exWeights: {}, workouts: [{ d: '2026-01-01', entries: [{ id: CARDIO, sets: [previous] }] }] }
+    expect(buildSets(S, { id: CARDIO, sets: 2, min: 20, speed: 8 }))
+      .toEqual([{ min: 30, speed: 0, done: false }, { min: 30, speed: 0, done: false }])
+  })
+
+  it('rejects incomplete or invalid cardio history and preserves an explicit zero planned speed', () => {
+    for (const previous of [{ min: 10 }, { min: 0, speed: 5 }, { min: 20, speed: -1 }, { min: 20, speed: NaN }]) {
+      const S = { exWeights: {}, workouts: [{ d: '2026-01-01', entries: [{ id: CARDIO, sets: [{ ...previous, done: true }] }] }] }
+      expect(buildSets(S, { id: CARDIO, sets: 1, min: 15, speed: 0 }))
+        .toEqual([{ min: 15, speed: 0, done: false }])
+    }
+    expect(buildSets(emptyS, { id: CARDIO, sets: 1, min: -1, speed: Infinity }))
+      .toEqual([{ min: 20, speed: 8, done: false }])
+  })
+
   it('carries last time\'s numbers forward within the same mode', () => {
     const S = { exWeights: {}, workouts: [{ d: '2026-01-01', entries: [{ id: LIFT, target: { mode: 'time' }, sets: [{ sec: 70, w: 10, done: true }] }] }] }
     expect(buildSets(S, { id: LIFT, mode: 'time', sets: 2, sec: 45, weight: 0 }))
