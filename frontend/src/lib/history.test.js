@@ -319,6 +319,16 @@ describe('setLabel — bodyweight', () => {
 })
 
 describe('exLine', () => {
+  it('uses the same valid cardio plan values as fresh set prefill, including zero speed', () => {
+    const S = { workouts: [], exWeights: {} }
+    const zero = { id: CARDIO, mode: 'cardio', sets: 1, min: 25, speed: 0 }
+    expect(exLine(zero, 'kg')).toBe('1 × 25 min @ 0 km/h')
+    expect(buildSets(S, zero)).toEqual([{ min: 25, speed: 0, done: false }])
+    const invalid = { ...zero, min: -5, speed: Infinity }
+    expect(exLine(invalid, 'kg')).toBe('1 × 20 min @ 8 km/h')
+    expect(buildSets(S, invalid)).toEqual([{ min: 20, speed: 8, done: false }])
+    expect(exLine({ id: CARDIO, sets: 1 }, 'kg')).toBe('1 × 20 min @ 8 km/h')
+  })
   it('shows the split where there is room for it, next to the total you log', () => {
     expect(exLine({ id: LIFT, sets: 3, reps: 16, side: true }, 'kg')).toBe('3 × 16 · 8/side')
   })

@@ -117,6 +117,13 @@ export function defaultConfig(id, mode) {
   if (m === 'time') return { sets: 3, sec: 45, weight: 0, mode: 'time', ...bw }
   return { sets: 3, reps: 10, weight: 0, mode: 'reps', ...bw }
 }
+// Shared cardio-plan defaults keep the planned summary and new set prefill consistent.
+function cardioPlanValues(cfg) {
+  return {
+    min: Number.isFinite(cfg.min) && cfg.min > 0 ? cfg.min : 20,
+    speed: Number.isFinite(cfg.speed) && cfg.speed >= 0 ? cfg.speed : 8
+  }
+}
 // One-line summary of a planned exercise ("3 × 10 · 60 kg"), shared by the routine editor
 // and the plan export so a mode is described the same way everywhere.
 export function exLine(cfg, unit) {
@@ -124,7 +131,10 @@ export function exLine(cfg, unit) {
   const n = cfg.sets || 1
   // Added weight reads as added: "+10 kg" on a dip belt, "60 kg" on a barbell.
   const load = cfg.weight ? ' · ' + (isBw(cfg) ? '+' : '') + fmtNum(cfg.weight) + ' ' + unit : ''
-  if (mode === 'cardio') return `${n} × ${cfg.min || 20} min @ ${fmtNum(cfg.speed || 8)} km/h`
+  if (mode === 'cardio') {
+    const { min, speed } = cardioPlanValues(cfg)
+    return `${n} × ${min} min @ ${fmtNum(speed)} km/h`
+  }
   if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}${load}`
   // This is the line with room for it, so the split is spelled out: "3 × 16 · 8/side".
   const split = isPerSide(cfg) ? ' · ' + t('{0}/side', fmtNum(sideReps(cfg.reps))) : ''
@@ -178,8 +188,7 @@ export function buildSets(S, cfg) {
   const prevAt = i => (last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null)
 
   if (mode === 'cardio') {
-    const plannedMin = Number.isFinite(cfg.min) && cfg.min > 0 ? cfg.min : 20
-    const plannedSpeed = Number.isFinite(cfg.speed) && cfg.speed >= 0 ? cfg.speed : 8
+    const { min: plannedMin, speed: plannedSpeed } = cardioPlanValues(cfg)
     for (let i = 0; i < n; i++) {
       const prev = prevAt(i)
       // Only carry a complete cardio set. Reps/timed history or incomplete imports
