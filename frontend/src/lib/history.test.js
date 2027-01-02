@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep } from './history.js'
 import { EXDB } from './exercises.js'
-import { planPrintHTML } from './plan-share.js'
+import { planPrintHTML, buildPlanBundle, parsePlan, mergePlan } from './plan-share.js'
 
 // Real ids out of the shipped catalogue, so the body-part fallback is exercised for real.
 const CARDIO = EXDB.find(e => e.bp === 'cardio').id
@@ -448,5 +448,39 @@ describe('printable cardio plan', () => {
       expect(html).toContain('<div class="ex-s">' + expected + '</div>')
       expect(exLine(exercise, 'kg')).toBe(exercise.sets === 1 ? '1 × ' + expected : expected)
     }
+  })
+})
+
+describe('shared plan exercise modes', () => {
+  it('preserves explicit cardio, reps and timed overrides through the actual export/import merge', () => {
+    const exercises = [
+      { id: LIFT, mode: 'cardio', sets: 1, min: 25, speed: 0 },
+      { id: CARDIO, mode: 'reps', sets: 2, reps: 8, weight: 20 },
+      { id: LIFT, mode: 'time', sets: 1, sec: 45, weight: 10 }
+    ]
+    const original = { routines: [{ id: 'source', name: 'Synthetic plan', ex: exercises }], week: { 1: 'source' } }
+    const before = JSON.stringify(original)
+    const bundle = parsePlan(JSON.stringify(buildPlanBundle(original, 'Synthetic')))
+    const existing = { id: 'existing', name: 'Existing routine', ex: [{ id: LIFT, sets: 3, reps: 10 }] }
+    const target = { ...emptyS, routines: [existing], week: { 2: 'existing' }, customEx: [] }
+    mergePlan(target, bundle, { schedule: false })
+    expect(JSON.stringify(original)).toBe(before)
+    expect(target.routines[0]).toEqual(existing)
+    expect(target.week).toEqual({ 2: 'existing' })
+    const imported = target.routines[1]
+    expect(imported.id).not.toBe('source')
+    expect(imported.ex.map(modeOf)).toEqual(['cardio', 'reps', 'time'])
+    for (const [i, e] of imported.ex.entries()) {
+      expect(exLine(e, 'kg')).toBe(exLine(exercises[i], 'kg'))
+      expect(buildSets(emptyS, e)).toEqual(buildSets(emptyS, exercises[i]))
+    }
+  })
+
+  it('keeps implicit legacy reps and cardio fields compact and interpretable', () => {
+    const ex = [{ id: LIFT, sets: 2, reps: 10 }, { id: CARDIO, sets: 1, min: 15, speed: 0 }]
+    const bundle = buildPlanBundle({ routines: [{ id: 'r', name: 'Legacy', ex }] }, '')
+    const imported = parsePlan(JSON.stringify(bundle)).routines[0].ex
+    expect(imported).toEqual(ex)
+    expect(imported.map(modeOf)).toEqual(['reps', 'cardio'])
   })
 })

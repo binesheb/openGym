@@ -20,13 +20,13 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]   // Mon-first, matching the Plan scree
 function cleanEx(e) {
   const o = { id: e.id, sets: e.sets }
   const mode = modeOf(e)
+  // Explicit modes must survive sharing, even when they override the catalogue's default.
+  // Leave implicit legacy reps/cardio defaults omitted, as before.
+  if (mode === 'time' || e.mode === mode) o.mode = mode
   if (mode === 'cardio') {
     if (e.min != null) o.min = e.min
     if (e.speed != null) o.speed = e.speed
   } else if (mode === 'time') {
-    // Written out even though 'reps' is the fallback for a non-cardio id: a plan file that
-    // dropped the mode would turn a 45-second plank into a 45-rep one at the other end.
-    o.mode = 'time'
     if (e.sec != null) o.sec = e.sec
     if (e.weight) o.weight = e.weight
   } else {
