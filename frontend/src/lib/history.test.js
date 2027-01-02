@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep } from './history.js'
 import { EXDB } from './exercises.js'
+import { planPrintHTML } from './plan-share.js'
 
 // Real ids out of the shipped catalogue, so the body-part fallback is exercised for real.
 const CARDIO = EXDB.find(e => e.bp === 'cardio').id
@@ -430,5 +431,22 @@ describe('workoutVolume', () => {
   it('leaves an unloaded bodyweight set at zero volume rather than inventing a number', () => {
     const w = { entries: [{ id: BW, target: { bodyweight: true }, sets: [{ w: 0, r: 20, done: true }] }] }
     expect(workoutVolume(w)).toBe(0)
+  })
+})
+
+describe('printable cardio plan', () => {
+  it('keeps zero speed and uses the same validated defaults as set prefill', () => {
+    const plans = [
+      [{ id: CARDIO, mode: 'cardio', sets: 1, min: 25, speed: 0 }, '25 min @ 0 km/h'],
+      [{ id: CARDIO, mode: 'cardio', sets: 2, min: -5, speed: Infinity }, '2 × 20 min @ 8 km/h'],
+      [{ id: CARDIO, mode: 'cardio', sets: 1 }, '20 min @ 8 km/h'],
+      [{ id: CARDIO, mode: 'cardio', sets: 2, min: 15, speed: 6 }, '2 × 15 min @ 6 km/h']
+    ]
+    for (const [exercise, expected] of plans) {
+      const S = { ...emptyS, routines: [{ id: 'r', name: 'Synthetic plan', ex: [exercise] }], week: {}, unit: 'kg' }
+      const html = planPrintHTML(S, 'Synthetic')
+      expect(html).toContain('<div class="ex-s">' + expected + '</div>')
+      expect(exLine(exercise, 'kg')).toBe(exercise.sets === 1 ? '1 × ' + expected : expected)
+    }
   })
 })

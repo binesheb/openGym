@@ -118,7 +118,7 @@ export function defaultConfig(id, mode) {
   return { sets: 3, reps: 10, weight: 0, mode: 'reps', ...bw }
 }
 // Shared cardio-plan defaults keep the planned summary and new set prefill consistent.
-function cardioPlanValues(cfg) {
+export function cardioPlanValues(cfg) {
   return {
     min: Number.isFinite(cfg.min) && cfg.min > 0 ? cfg.min : 20,
     speed: Number.isFinite(cfg.speed) && cfg.speed >= 0 ? cfg.speed : 8
